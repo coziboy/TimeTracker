@@ -7,6 +7,8 @@ import AppKit
 enum KeyCommand {
   case moveDown
   case moveUp
+  case moveToTop
+  case moveToBottom
   case toggleSelected
   case resetSelected
   case editSelected
@@ -31,6 +33,11 @@ enum KeyCommand {
 
     // Command shortcuts first — they win over the plain-key meanings below.
     if command {
+      switch event.keyCode {
+      case 125: self = .moveToBottom; return  // ⌘↓
+      case 126: self = .moveToTop; return     // ⌘↑
+      default: break
+      }
       switch event.charactersIgnoringModifiers?.lowercased() {
       case "n": self = .addTask; return
       case "f": self = .focusSearch; return

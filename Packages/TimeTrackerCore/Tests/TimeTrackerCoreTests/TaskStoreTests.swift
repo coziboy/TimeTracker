@@ -343,6 +343,20 @@ struct MoveSelectionTests {
     store.moveSelection(by: 1)
     #expect(store.selectedID == nil)
   }
+
+  @Test("selectFirst and selectLast jump to the ends of the list")
+  func jumpToEnds() {
+    let (store, _, _) = makeStore(tasks: [
+      TrackedTask(title: "A"), TrackedTask(title: "B"), TrackedTask(title: "C"),
+    ])
+    store.selectedID = store.tasks[1].id
+
+    store.selectLast()
+    #expect(store.selectedID == store.tasks[2].id)
+
+    store.selectFirst()
+    #expect(store.selectedID == store.tasks[0].id)
+  }
 }
 
 @Suite("TaskStore persistence round-trip")

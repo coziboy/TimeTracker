@@ -330,6 +330,10 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
       store.moveSelection(by: 1)
     case .moveUp:
       store.moveSelection(by: -1)
+    case .moveToTop:
+      store.selectFirst()
+    case .moveToBottom:
+      store.selectLast()
     case .toggleSelected:
       guard let id = store.selectedID else { return true }
       store.toggle(id)

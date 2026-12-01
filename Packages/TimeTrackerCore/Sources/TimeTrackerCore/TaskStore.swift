@@ -396,6 +396,16 @@ public final class TaskStore {
     selectedID = visible[target].id
   }
 
+  /// Selects the first visible task, or nothing when none are visible.
+  public func selectFirst() {
+    selectedID = visibleTasks.first?.id
+  }
+
+  /// Selects the last visible task, or nothing when none are visible.
+  public func selectLast() {
+    selectedID = visibleTasks.last?.id
+  }
+
   /// Keeps the selection visible: a missing or hidden selection moves to the
   /// first visible task, or to nil when nothing matches.
   private func retargetSelection() {
