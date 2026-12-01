@@ -96,12 +96,11 @@ struct GearMenuButton: NSViewRepresentable {
       menu.addItem(cli)
       menu.addItem(.separator())
 
-      // Shortcuts live here because the plan dropped the help overlay; this is
-      // the one place a user is likely to go looking for them.
       let shortcuts = NSMenuItem(
-        title: "↑↓ select · Space start/stop · R reset · ⏎ edit · ⌫ delete · ⌘N add",
-        action: nil, keyEquivalent: "")
-      shortcuts.isEnabled = false
+        title: "Keyboard Shortcuts…",
+        action: #selector(showKeyboardShortcuts),
+        keyEquivalent: "")
+      shortcuts.target = self
       menu.addItem(shortcuts)
 
       menu.addItem(.separator())
@@ -131,6 +130,12 @@ struct GearMenuButton: NSViewRepresentable {
       // Let the menu finish closing before a modal alert takes over.
       Task { @MainActor in
         CommandLineTool.installShowingResult()
+      }
+    }
+
+    @objc private func showKeyboardShortcuts() {
+      Task { @MainActor in
+        KeyboardShortcutsDialog.show()
       }
     }
 

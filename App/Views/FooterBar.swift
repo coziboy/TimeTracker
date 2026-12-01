@@ -32,6 +32,18 @@ struct FooterBar: View {
       .focusable(false)
       .help("Add a task (⌘N)")
 
+      Button {
+        // Let the click finish before a modal dialog takes over.
+        Task { @MainActor in KeyboardShortcutsDialog.show() }
+      } label: {
+        Image(systemName: "keyboard")
+          .frame(width: 22, height: 22)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .focusable(false)
+      .help("Keyboard shortcuts")
+
       GearMenuButton(launchAtLogin: launchAtLogin)
         .frame(width: 22, height: 22)
     }
