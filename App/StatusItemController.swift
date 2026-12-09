@@ -31,6 +31,10 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
   private var localClickMonitor: Any?
   private var globalClickMonitor: Any?
 
+  /// The app that was frontmost before the popover activated us, so closing
+  /// the popover can hand focus back to it instead of leaving no key window.
+  private var previousApp: NSRunningApplication?
+
   /// The last title string pushed to the status item, so we can skip redundant
   /// updates — rebuilding the attributed string every second regardless was
   /// what made the SwiftUI version burn CPU.
@@ -107,6 +111,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     // after a menu bar click. The first click inside the popover then
     // activates the app instead, and that late activation dismisses the gear
     // menu the same click just opened.
+    let frontmost = NSWorkspace.shared.frontmostApplication
+    previousApp = frontmost == NSRunningApplication.current ? nil : frontmost
     NSApp.activate(ignoringOtherApps: true)
     clock.tick()  // so the first frame shows current time, not a stale second
     popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
@@ -122,7 +128,10 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     updateClockPolicy()
   }
 
-  func close() {
+  /// `restoreFocus` is false for outside clicks: the click itself already
+  /// chose where focus goes, and reactivating the old app would steal it.
+  func close(restoreFocus: Bool = true) {
+    if !restoreFocus { previousApp = nil }
     popover.performClose(nil)
   }
 
@@ -136,6 +145,20 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     searchFocus.isFocused = false
     store.searchQuery = ""
     updateClockPolicy()
+    restorePreviousApp()
+  }
+
+  private func restorePreviousApp() {
+    guard let app = previousApp else { return }
+    previousApp = nil
+    // Leave focus alone when another app already took it, or when one of our
+    // own titled windows (Settings, shortcut recorder) is open and needs it.
+    guard NSApp.isActive, !app.isTerminated else { return }
+    let hasOwnWindow = NSApp.windows.contains {
+      $0.isVisible && $0.styleMask.contains(.titled)
+    }
+    guard !hasOwnWindow else { return }
+    app.activate()
   }
 
   // MARK: - Outside clicks
@@ -150,7 +173,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
       guard let self else { return event }
       MainActor.assumeIsolated {
         if !self.isInsidePopoverOrStatusItem(event) {
-          self.close()
+          self.close(restoreFocus: false)
         }
       }
       return event
@@ -158,7 +181,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 
     globalClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: mouseDown) { [weak self] _ in
       MainActor.assumeIsolated {
-        self?.close()
+        self?.close(restoreFocus: false)
       }
     }
   }
